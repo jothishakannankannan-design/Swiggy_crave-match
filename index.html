@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swiggy CraveMatch</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">Swiggy<span>.</span></div>
+        <div class="tagline">Food that matches your mood!</div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>What are you craving today?</h1>
+            <p>Tell us your mood. We'll find your perfect meal.</p>
+        </section>
+
+        <section class="preferences">
+            <h2>1. Choose your mood</h2>
+
+            <div class="mood-options">
+                <button onclick="selectMood('Spicy')">🌶️ Spicy</button>
+                <button onclick="selectMood('Sweet')">🍰 Sweet</button>
+                <button onclick="selectMood('Healthy')">🥗 Healthy</button>
+                <button onclick="selectMood('Comfort')">🍕 Comfort Food</button>
+            </div>
+
+            <h2>2. Select your budget</h2>
+            <select id="budget">
+                <option value="100">Below ₹100</option>
+                <option value="200">₹100 - ₹200</option>
+                <option value="300">₹200 - ₹300</option>
+            </select>
+
+            <h2>3. How soon do you need food?</h2>
+            <select id="time">
+                <option value="15">Within 15 minutes</option>
+                <option value="30">Within 30 minutes</option>
+                <option value="45">Within 45 minutes</option>
+            </select>
+
+            <button class="find-btn" onclick="findFood()">
+                Find My Perfect Meal 🍽️
+            </button>
+        </section>
+
+        <section id="results">
+        </section>
+    </main>
+
+    <footer>
+        <p>Swiggy CraveMatch | Food meets your mood ❤️</p>
+        <p>Student Prototype | Food for Thought Challenge 2.0</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
