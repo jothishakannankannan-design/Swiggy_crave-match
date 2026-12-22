@@ -8,6 +8,7 @@ const foodItems = [
         price: 180,
         time: 25,
         emoji: "🍛",
+        image: "https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700",
         description: "A delicious and flavourful meal."
     },
     {
@@ -16,6 +17,7 @@ const foodItems = [
         price: 150,
         time: 20,
         emoji: "🥘",
+        image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=700",
         description: "Spicy and protein-rich paneer."
     },
     {
@@ -24,6 +26,7 @@ const foodItems = [
         price: 90,
         time: 15,
         emoji: "🍰",
+        image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700",
         description: "A sweet treat for your cravings."
     },
     {
@@ -32,7 +35,8 @@ const foodItems = [
         price: 70,
         time: 10,
         emoji: "🍮",
-        description: "Soft and delicious traditional dessert."
+        image: "https://images.unsplash.com/photo-1666190092159-1c3b6e2e5b3d?w=700",
+        description: "A delicious traditional dessert."
     },
     {
         name: "Fruit Salad",
@@ -40,6 +44,7 @@ const foodItems = [
         price: 80,
         time: 15,
         emoji: "🥗",
+        image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=700",
         description: "Fresh fruits for a healthy choice."
     },
     {
@@ -48,6 +53,7 @@ const foodItems = [
         price: 100,
         time: 20,
         emoji: "🥪",
+        image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=700",
         description: "A light and nutritious meal."
     },
     {
@@ -56,6 +62,7 @@ const foodItems = [
         price: 220,
         time: 30,
         emoji: "🍕",
+        image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700",
         description: "A comforting cheesy favourite."
     },
     {
@@ -64,91 +71,177 @@ const foodItems = [
         price: 90,
         time: 15,
         emoji: "🥞",
+        image: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=700",
         description: "A crispy South Indian favourite."
     }
 ];
 
-// Select customer mood
 function selectMood(mood) {
     selectedMood = mood;
 
-    const buttons = document.querySelectorAll(".mood-options button");
+    document.querySelectorAll(".mood-options button")
+        .forEach(button => {
+            const active = button.textContent.includes(mood);
 
-    buttons.forEach(button => {
-        button.style.background = "#fff5eb";
-        button.style.color = "#292929";
-        button.style.borderColor = "#ffd6b0";
-    });
-
-    const selectedButton = [...buttons].find(button =>
-        button.textContent.includes(mood)
-    );
-
-    if (selectedButton) {
-        selectedButton.style.background = "#fc8019";
-        selectedButton.style.color = "white";
-        selectedButton.style.borderColor = "#fc8019";
-    }
+            button.classList.toggle("selected-mood", active);
+        });
 }
 
-// Find matching food
 function findFood() {
-
     const results = document.getElementById("results");
+
     const budget = Number(document.getElementById("budget").value);
     const time = Number(document.getElementById("time").value);
 
-    if (selectedMood === "") {
-        results.innerHTML =
-            "<div class='food-card'><h3>⚠️ Please select your food mood first!</h3></div>";
+    if (!selectedMood) {
+        results.innerHTML = `
+            <div class="empty-result">
+                <h3>🍽️ Choose your mood first!</h3>
+                <p>Select your craving to discover matching meals.</p>
+            </div>
+        `;
         return;
     }
 
-    const matchingFoods = foodItems.filter(food =>
+    let matchingFoods = foodItems.filter(food =>
         food.mood === selectedMood &&
         food.price <= budget &&
         food.time <= time
     );
 
-    results.innerHTML = "";
-
     if (matchingFoods.length === 0) {
         results.innerHTML = `
-            <div class="food-card">
-                <h3>😔 No exact match found!</h3>
-                <p>Try increasing your budget or delivery time.</p>
+            <div class="empty-result">
+                <h2>😔 No exact match found</h2>
+                <p>Try increasing your budget or preparation time.</p>
+                <button onclick="changePreferences()">
+                    Change Preferences
+                </button>
             </div>
         `;
         return;
     }
 
+    matchingFoods = matchingFoods.map(food => {
+        const budgetFit = Math.round(
+            (1 - food.price / budget) * 20
+        );
+
+        const timeFit = Math.round(
+            (1 - food.time / time) * 20
+        );
+
+        const score = Math.min(
+            100,
+            60 + budgetFit + timeFit
+        );
+
+        return { ...food, score };
+    }).sort((a, b) => b.score - a.score);
+
     let output = `
-        <h2>✨ Your Perfect Food Matches</h2>
-        <p>We found ${matchingFoods.length} meal(s) matching your preferences!</p>
+        <div class="results-heading">
+            <span class="results-tag">PERSONALIZED FOR YOU</span>
+            <h2>✨ Your perfect food matches!</h2>
+            <p>We found ${matchingFoods.length} meals based on your preferences.</p>
+        </div>
+
+        <div class="recommendation-grid">
     `;
 
-    matchingFoods.forEach(food => {
+    matchingFoods.forEach((food, index) => {
         output += `
-            <div class="food-card">
-                <h3>${food.emoji} ${food.name}</h3>
-                <p>${food.description}</p>
-                <p><strong>Price:</strong> ₹${food.price}</p>
-                <p><strong>Estimated preparation time:</strong> ${food.time} minutes</p>
-                <p><strong>Mood:</strong> ${food.mood}</p>
-                <button onclick="showFoodDetails('${food.name}')">
-                    View Meal Details
-                </button>
-            </div>
+            <article class="premium-food-card">
+
+                <div class="food-image-container">
+                    <img
+                        src="${food.image}"
+                        alt="${food.name}"
+                        class="food-image"
+                        onerror="this.style.display='none'"
+                    >
+
+                    <span class="match-badge">
+                        ${food.score}% preference fit
+                    </span>
+                </div>
+
+                <div class="food-information">
+
+                    <span class="food-category">
+                        ${food.emoji} ${food.mood} choice
+                    </span>
+
+                    <h3>${food.name}</h3>
+
+                    <p class="food-description">
+                        ${food.description}
+                    </p>
+
+                    <div class="food-meta">
+                        <span>💰 ₹${food.price}</span>
+                        <span>⏱️ ${food.time} min</span>
+                    </div>
+
+                    <div class="why-match">
+                        <strong>Why we recommend it</strong>
+                        <p>
+                            Matches your ${food.mood.toLowerCase()}
+                            craving and fits your selected budget
+                            and time limit.
+                        </p>
+                    </div>
+
+                    <button
+                        class="details-btn"
+                        onclick="showFoodDetails(${index})">
+                        View Details →
+                    </button>
+
+                </div>
+            </article>
         `;
     });
 
+    output += `
+        </div>
+
+        <button class="change-btn" onclick="changePreferences()">
+            ↻ Change My Preferences
+        </button>
+
+        <p class="prototype-note">
+            Prototype recommendation scores are illustrative,
+            not live Swiggy ratings or restaurant data.
+        </p>
+    `;
+
     results.innerHTML = output;
+
+    window.currentFoods = matchingFoods;
+
+    results.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 }
 
-// Show meal details
-function showFoodDetails(foodName) {
+function showFoodDetails(index) {
+    const food = window.currentFoods[index];
+
+    if (!food) return;
+
     alert(
-        "You selected " + foodName +
-        "! This is a prototype demonstration. Actual ordering is not connected."
+        "MEAL DETAILS\n\n" +
+        "Food: " + food.name +
+        "\nPrice: ₹" + food.price +
+        "\nPreparation estimate: " + food.time + " minutes" +
+        "\nPreference fit: " + food.score + "%"
     );
+}
+
+function changePreferences() {
+    document.querySelector(".preferences").scrollIntoView({
+        behavior: "smooth"
+    });
 }
